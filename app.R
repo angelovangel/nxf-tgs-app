@@ -358,14 +358,22 @@ server <- function(input, output, session) {
     )
   })
   
-  observe({
-    #invalidateLater(3000)
-    updateReactable(
-      'table', 
-      data = tmux_sessions(), 
-      selected = row_selected(), 
-      session = session
-    )
+  # remember the selected session by id (not row index), so the selection
+  # survives sessions being added/removed between refreshes
+  selected_session_id <- reactiveVal(NULL)
+  observeEvent(row_selected1(), {
+    sid <- isolate(tmux_sessions())[row_selected1(), ]$session_id
+    if (length(sid) == 1 && !is.na(sid)) selected_session_id(sid)
+  }, ignoreNULL = TRUE)
+
+  # push new data only when the sessions refresh; do not depend on the
+  # selection itself, otherwise each selection change re-sends the data
+  # (which resets the selection client-side) and the table flickers
+  observeEvent(tmux_sessions(), {
+    df <- tmux_sessions()
+    sid <- isolate(selected_session_id())
+    idx <- if (is.null(sid)) NULL else match(sid, df$session_id)
+    updateReactable('table', data = df, selected = idx, session = session)
   })
   
   # tar whnen ready and place in www
