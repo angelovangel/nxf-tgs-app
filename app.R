@@ -74,8 +74,9 @@ card1 <- card(
   card_body(
     tags$div(
       class = 'resizable',
-      style = 'resize: vertical; overflow: auto; min-height: 100px; max-height: 50vh;',
-      reactableOutput('table')
+      # the table fills this div, so it follows both the drag handle and the window size
+      style = 'resize: vertical; overflow: auto; height: 25vh; min-height: 100px; max-height: 80vh;',
+      reactableOutput('table', height = '100%')
     )
   )
 )
@@ -344,7 +345,7 @@ server <- function(input, output, session) {
     reactable(
       empty_df,
       #tmux_sessions(),
-      pagination = FALSE, highlight = TRUE, height = 200, compact = T, 
+      pagination = FALSE, highlight = TRUE, height = '100%', compact = T, 
       fullWidth = T, selection = 'single', onClick = 'select', #defaultSelected = 1,
       theme = reactableTheme(
         rowSelectedStyle = list(backgroundColor = "#eee", boxShadow = "inset 2px 0 0 0 #7B241C")
