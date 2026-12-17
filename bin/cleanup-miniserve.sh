@@ -11,7 +11,7 @@ DAYS="${2:-14}" # Default to 14 days if not specified
 
 find "$MINISERVE_DIR" -maxdepth 1 -type f -name "*.tar.gz" -mtime +"$DAYS" | while read -r file; do
   echo $file;
-  if curl --fail -T "$file" -u "$USERNAME:$PASS" "$URL/$STORAGE/"; then
+  if curl --fail -T "$file" -u "$USERNAME:$PASS2" "${URL2%/}/$STORAGE2/"; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') $file transferred OK" >> "$LOGFILE"
     rm -f "$file" && echo "$(date '+%Y-%m-%d %H:%M:%S') $file deleted (older than $DAYS days)" >> "$LOGFILE"
   else
